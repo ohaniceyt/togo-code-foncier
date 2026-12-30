@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code foncier et domanial — Togo 2018</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #1a2332;
+    --muted: #5b6b7f;
+    --accent: #0f6b4f;
+    --accent-soft: #e4f2ec;
+    --gold: #c8a23c;
+    --border: #e3e7ec;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(16,24,40,.08), 0 4px 14px rgba(16,24,40,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #0b4d39 0%, #12744f 60%, #1a8a5e 100%);
+    color: #fff; padding: 28px 20px 22px;
+  }
+  .head-inner { max-width: 1100px; margin: 0 auto; }
+  header h1 { font-size: 1.55rem; letter-spacing: .3px; }
+  header .sub { opacity: .85; margin-top: 4px; font-size: .95rem; }
+  .searchbar {
+    max-width: 1100px; margin: 18px auto 0; display: flex; gap: 10px;
+  }
+  .searchbar input {
+    flex: 1; padding: 12px 16px; border-radius: 10px; border: none;
+    font-size: 1rem; outline: none;
+  }
+  .searchbar button {
+    padding: 12px 18px; border-radius: 10px; border: none; cursor: pointer;
+    background: rgba(255,255,255,.18); color: #fff; font-size: .95rem;
+    transition: background .15s;
+  }
+  .searchbar button:hover { background: rgba(255,255,255,.3); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  .crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 18px; font-size: .88rem; }
+  .crumbs a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs .sep { color: var(--muted); }
+  .crumbs .cur { color: var(--muted); }
+
+  /* ---- home grid ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px 20px; cursor: pointer;
+    transition: transform .12s, box-shadow .12s; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(16,24,40,.1), 0 10px 24px rgba(16,24,40,.1); }
+  .card .kicker { font-size: .75rem; text-transform: uppercase; letter-spacing: .8px; color: var(--gold); font-weight: 600; }
+  .card h3 { font-size: 1.05rem; line-height: 1.35; }
+  .card .meta { color: var(--muted); font-size: .85rem; margin-top: auto; padding-top: 6px; }
+  .badge {
+    display: inline-block; background: var(--accent-soft); color: var(--accent);
+    font-size: .75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; width: fit-content;
+  }
+
+  /* ---- section list ---- */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 18px; cursor: pointer;
+    display: flex; gap: 14px; align-items: baseline; transition: border-color .12s, transform .12s;
+  }
+  .item:hover { border-color: var(--accent); transform: translateX(3px); }
+  .item .num {
+    flex-shrink: 0; min-width: 64px; font-weight: 700; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .item .txt { color: var(--ink); line-height: 1.45; }
+  .item .excerpt { color: var(--muted); font-size: .85rem; margin-top: 3px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .star { margin-left: auto; flex-shrink: 0; cursor: pointer; font-size: 1.1rem; color: #cdd4dc; user-select: none; }
+  .star.on { color: var(--gold); }
+
+  /* ---- article view ---- */
+  .article-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 26px 30px;
+  }
+  .article-card h2 { font-size: 1.3rem; color: var(--accent); margin-bottom: 4px; }
+  .article-card .path { color: var(--muted); font-size: .85rem; margin-bottom: 18px; line-height: 1.5; }
+  .article-body p { line-height: 1.65; margin-bottom: 10px; }
+  .article-body p.bullet { padding-left: 18px; position: relative; }
+  .article-body p.bullet::before { content: "•"; position: absolute; left: 2px; color: var(--accent); }
+  .nav-btns { display: flex; justify-content: space-between; margin-top: 22px; gap: 10px; }
+  .nav-btns button, .tool-btn {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); cursor: pointer; font-size: .9rem; color: var(--ink);
+  }
+  .nav-btns button:hover, .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+
+  mark { background: #fdeaa8; border-radius: 3px; padding: 0 2px; }
+  .result-count { color: var(--muted); font-size: .9rem; margin-bottom: 14px; }
+  .empty { color: var(--muted); padding: 40px; text-align: center; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 10px;
+    font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .toast.show { opacity: 1; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 0 20px 30px; }
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.2rem; }
+    .article-card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <h1>🇹🇬 Togo — Code foncier et domanial</h1>
+    <div class="sub">Loi n°2018-005 du 14 juin 2018 · 11 titres · 724 articles</div>
+    <div class="searchbar">
+      <input id="q" type="search" placeholder="Rechercher dans le code… (ex. immatriculation, Art. 213, cadastre)" autocomplete="off">
+      <button id="favBtn" title="Voir les favoris">★ Favoris</button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Source : droit-afric.com — usage documentaire. Cet outil ne vaut pas référence juridique officielle.</footer>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script>
+(function () {
+  const app = document.getElementById("app");
+  const q = document.getElementById("q");
+  const toast = document.getElementById("toast");
+  const ARTS = DATA.articles;
+  const BY_NUM = new Map(ARTS.map(a => [a.n, a]));
+
+  // favorites
+  let favs = new Set(JSON.parse(localStorage.getItem("cf Fav") || "[]"));
+  const saveFavs = () => localStorage.setItem("cf Fav", JSON.stringify([...favs]));
+
+  // ---------- tree building ----------
+  function buildTree() {
+    const tree = [];
+    let titre = null, sous = null, chap = null, sect = null;
+    for (const a of ARTS) {
+      const L = a.loc;
+      if (!titre || titre.name !== L.Titre) {
+        titre = { name: L.Titre, children: [], articles: [] }; tree.push(titre);
+        sous = chap = sect = null;
+      }
+      if (L.SousTitre && (!sous || sous.name !== L.SousTitre)) {
+        sous = { name: L.SousTitre, children: [], articles: [] }; titre.children.push(sous);
+        chap = sect = null;
+      }
+      if (L.Chapitre && (!chap || chap.name !== L.Chapitre)) {
+        chap = { name: L.Chapitre, children: [], articles: [] }; (sous || titre).children.push(chap);
+        sect = null;
+      }
+      if (L.Section && (!sect || sect.name !== L.Section)) {
+        sect = { name: L.Section, children: [], articles: [] }; (chap || sous || titre).children.push(sect);
+      }
+      (sect || chap || sous || titre).articles.push(a);
+    }
+    return tree;
+  }
+  const TREE = buildTree();
+
+  function countArticles(node) {
+    let c = node.articles.length;
+    for (const ch of node.children) c += countArticles(ch);
+    return c;
+  }
+
+  // ---------- rendering helpers ----------
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function highlight(text, query) {
+    if (!query) return esc(text);
+    const terms = query.trim().split(/\s+/).filter(t => t.length > 1).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!terms.length) return esc(text);
+    const re = new RegExp("(" + terms.join("|") + ")", "gi");
+    return esc(text).replace(re, "<mark>$1</mark>");
+  }
+
+  function bodyHTML(text, query) {
+    return text.split("\n").filter(Boolean).map(line => {
+      const bullet = line.startsWith("• ");
+      const body = bullet ? line.slice(2) : line;
+      return `<p class="${bullet ? "bullet" : ""}">${highlight(body, query)}</p>`;
+    }).join("");
+  }
+
+  function pathStr(loc) {
+    return [loc.Titre, loc.SousTitre, loc.Chapitre, loc.Section].filter(Boolean).join(" › ");
+  }
+
+  function starHTML(n) {
+    return `<span class="star ${favs.has(n) ? "on" : ""}" data-fav="${n}" title="Ajouter aux favoris">★</span>`;
+  }
+
+  function toastMsg(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  function setTitle(t) { document.title = t + " — Code foncier Togo"; }
+
+  // ---------- views ----------
+  function crumbs(parts) {
+    // parts: [{label, hash}]
+    return `<div class="crumbs">${parts.map((p, i) =>
+      (i ? '<span class="sep">›</span>' : "") +
+      (p.hash ? `<a onclick="location.hash='${p.hash}'">${esc(p.label)}</a>` : `<span class="cur">${esc(p.label)}</span>`)
+    ).join("")}</div>`;
+  }
+
+  function renderHome() {
+    setTitle("Accueil");
+    app.innerHTML = `<div class="grid">${TREE.map((t, i) => `
+      <div class="card" onclick="location.hash='titre=${i}'">
+        <div class="kicker">${esc(t.name.split("–")[0].trim())}</div>
+        <h3>${highlight(esc(t.name.split("–").slice(1).join("–").trim() || t.name), "")}</h3>
+        <div class="meta"><span class="badge">${countArticles(t)} article${countArticles(t) > 1 ? "s" : ""}</span></div>
+      </div>`).join("")}</div>`;
+  }
+
+  function renderSection(kind, idx) {
+    const node = kind === "titre" ? TREE[idx] : findNode(TREE, kind, idx);
+    if (!node) return renderHome();
+    setTitle(node.name);
+    const crumbParts = [{ label: "Accueil", hash: "" }];
+    // build path of ancestors
+    const chain = findChain(TREE, n => n === node);
+    chain.slice(0, -1).forEach(a => crumbParts.push({ label: a.name, hash: hashOf(a) }));
+    crumbParts.push({ label: node.name.split("–").slice(1).join("–").trim() || node.name });
+
+    const subCards = node.children.map(c => `
+      <div class="card" onclick="location.hash='${hashOf(c)}'">
+        <div class="kicker">${esc(c.name.split("–")[0].trim())}</div>
+        <h3>${esc(c.name.split("–").slice(1).join("–").trim())}</h3>
+        <div class="meta"><span class="badge">${countArticles(c)} article${countArticles(c) > 1 ? "s" : ""}</span></div>
+      </div>`).join("");
+    const artList = node.articles.map(a => `
+      <div class="item" onclick="location.hash='art=${a.n}'">
+        <div class="num">Art. ${a.n}</div>
+        <div class="txt">${highlight(esc(firstLine(a.text), q.dataset.query || ""))}
+          <div class="excerpt">${esc(excerpt(a.text))}</div>
+        </div>
+        ${starHTML(a.n)}
+      </div>`).join("");
+
+    app.innerHTML = crumbs(crumbParts) +
+      (subCards ? `<div class="grid" style="margin-bottom:24px">${subCards}</div>` : "") +
+      (artList ? `<div class="list">${artList}</div>` : `<div class="empty">Aucun article direct — naviguez dans les sous-parties.</div>`);
+    wireStars();
+  }
+
+  const hashOf = node => {
+    if (TREE.includes(node)) return "titre=" + TREE.indexOf(node);
+    const chain = findChain(TREE, n => n === node);
+    const top = chain[0], i = TREE.indexOf(top);
+    return "n=" + node.articles[0]?.n || "titre=" + i;
+  };
+
+  function findNode(tree, _k, _i) { return null; }
+  function findChain(tree, pred) {
+    for (const t of tree) {
+      if (pred(t)) return [t];
+      for (const c of t.children) {
+        const r = findChain([c], pred);
+        if (r) return [t, ...r];
+      }
+    }
+    return null;
+  }
+
+  function firstLine(text) { return text.split("\n")[0].replace(/^• /, ""); }
+  function excerpt(text) {
+    const l = text.split("\n").filter(Boolean);
+    return (l[1] || l[0] || "").replace(/^• /, "").slice(0, 140);
+  }
+
+  function renderArticle(n, query) {
+    const a = BY_NUM.get(Number(n));
+    if (!a) { renderHome(); return; }
+    setTitle("Article " + a.n);
+    const prev = BY_NUM.get(a.n - 1), next = BY_NUM.get(a.n + 1);
+    const chain = findChain(TREE, x => x.articles.includes(a) || (x.name === a.loc.Titre && false));
+    // simple: breadcrumbs from article loc
+    const crumbsParts = [{ label: "Accueil", hash: "" }];
+    const tIdx = TREE.findIndex(t => t.name === a.loc.Titre);
+    crumbsParts.push({ label: a.loc.Titre.split("–")[0].trim(), hash: "titre=" + tIdx });
+    if (a.loc.SousTitre) crumbsParts.push({ label: a.loc.SousTitre.split("–").slice(1).join("–").trim() });
+    if (a.loc.Chapitre) crumbsParts.push({ label: a.loc.Chapitre.split("–").slice(1).join("–").trim() });
+    if (a.loc.Section) crumbsParts.push({ label: a.loc.Section.split("–").slice(1).join("–").trim() });
+
+    app.innerHTML = crumbs(crumbsParts) + `
+      <div class="article-card">
+        <h2>Article ${a.n}</h2>
+        <div class="path">${esc(pathStr(a.loc))}</div>
+        <div class="article-body">${bodyHTML(a.text, query)}</div>
+        <div class="toolbar">
+          <button class="tool-btn" id="copyBtn">🔗 Copier le lien</button>
+          <button class="tool-btn" id="favToggle">${favs.has(a.n) ? "★ Retirer des favoris" : "☆ Ajouter aux favoris"}</button>
+        </div>
+        <div class="nav-btns">
+          <button id="prevBtn" ${prev ? "" : "disabled"}>← ${prev ? "Art. " + prev.n : "—"}</button>
+          <button id="nextBtn" ${next ? "" : "disabled"}>${next ? "Art. " + next.n + " →" : "—"} </button>
+        </div>
+      </div>`;
+    document.getElementById("copyBtn").onclick = () => {
+      navigator.clipboard.writeText(location.href).then(() => toastMsg("Lien copié ✓"));
+    };
+    document.getElementById("favToggle").onclick = () => {
+      if (favs.has(a.n)) { favs.delete(a.n); toastMsg("Retiré des favoris"); }
+      else { favs.add(a.n); toastMsg("Ajouté aux favoris ★"); }
+      saveFavs(); renderArticle(a.n, query);
+    };
+    if (prev) document.getElementById("prevBtn").onclick = () => location.hash = "art=" + prev.n;
+    if (next) document.getElementById("nextBtn").onclick = () => location.hash = "art=" + next.n;
+    if (query) highlightScroll(query);
+  }
+
+  function highlightScroll(query) {
+    requestAnimationFrame(() => {
+      const m = document.querySelector("mark");
+      if (m) m.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  }
+
+  // ---------- search ----------
+  function search(query) {
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) { route(); return; }
+    const hits = ARTS.filter(a => {
+      const hay = ("art " + a.n + " " + a.text + " " + pathStr(a.loc)).toLowerCase();
+      return terms.every(t => {
+        if (/^\d+$/.test(t)) return String(a.n) === t || a.text.toLowerCase().includes(t);
+        return hay.includes(t);
+      });
+    });
+    setTitle("Recherche");
+    q.dataset.query = query;
+    const items = hits.map(a => `
+      <div class="item" onclick="location.hash='art=${a.n}'">
+        <div class="num">Art. ${a.n}</div>
+        <div class="txt">${highlight(esc(firstLine(a.text)), query)}
+          <div class="excerpt">${highlight(esc(excerpt(a.text)), query)}</div>
+        </div>
+        ${starHTML(a.n)}
+      </div>`).join("");
+    app.innerHTML = `<div class="result-count">${hits.length} résultat${hits.length > 1 ? "s" : ""} pour « ${esc(query)} »</div>` +
+      (items ? `<div class="list">${items}</div>` : `<div class="empty">Aucun résultat. Essayez d'autres mots.</div>`);
+    wireStars();
+  }
+
+  // ---------- favorites view ----------
+  function renderFavs() {
+    setTitle("Favoris");
+    const items = ARTS.filter(a => favs.has(a.n)).map(a => `
+      <div class="item" onclick="location.hash='art=${a.n}'">
+        <div class="num">Art. ${a.n}</div>
+        <div class="txt">${esc(firstLine(a.text))}
+          <div class="excerpt">${esc(excerpt(a.text))}</div>
+        </div>
+        <span class="star on" data-fav="${a.n}">★</span>
+      </div>`).join("");
+    app.innerHTML = crumbs([{ label: "Accueil", hash: "" }, { label: "★ Mes favoris" }]) +
+      (items ? `<div class="list">${items}</div>` : `<div class="empty">Aucun favori pour l'instant.<br>Cliquez sur ★ à côté d'un article pour l'ajouter.</div>`);
+    wireStars();
+  }
+
+  function wireStars() {
+    document.querySelectorAll(".star[data-fav]").forEach(el => {
+      el.onclick = e => {
+        e.stopPropagation();
+        const n = Number(el.dataset.fav);
+        if (favs.has(n)) { favs.delete(n); toastMsg("Retiré des favoris"); }
+        else { favs.add(n); toastMsg("Ajouté aux favoris ★"); }
+        saveFavs();
+        el.classList.toggle("on", favs.has(n));
+      };
+    });
+  }
+
+  // ---------- routing ----------
+  function route() {
+    const h = location.hash.replace(/^#/, "");
+    if (h.startsWith("art=")) renderArticle(h.slice(4));
+    else if (h.startsWith("titre=")) renderSection("titre", Number(h.slice(6)));
+    else if (h.startsWith("favs")) renderFavs();
+    else if (q.value.trim()) search(q.value);
+    else renderHome();
+  }
+
+  window.addEventListener("hashchange", () => { q.dataset.query = ""; route(); });
+  let deb;
+  q.addEventListener("input", () => {
+    clearTimeout(deb);
+    deb = setTimeout(() => { location.hash = ""; if (q.value.trim()) search(q.value); else route(); }, 250);
+  });
+  document.getElementById("favBtn").onclick = () => { location.hash = "favs"; };
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  });
+
+  route();
+})();
+</script>
+</body>
+</html>
